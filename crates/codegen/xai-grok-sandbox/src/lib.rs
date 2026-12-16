@@ -751,7 +751,7 @@ mod tests {
     }
 
     #[test]
-    #[serial]
+    #[serial(bwrap_env)]
     fn bwrap_program_defaults_to_path_lookup() {
         let _g = EnvGuard::remove(BWRAP_PATH_ENV_VAR);
         assert_eq!(
@@ -762,7 +762,7 @@ mod tests {
     }
 
     #[test]
-    #[serial]
+    #[serial(bwrap_env)]
     fn bwrap_program_honours_absolute_override() {
         // /bin/sh stands in for a bwrap binary: the resolver only checks that
         // the path is absolute and exists, never that it is really bubblewrap.
@@ -775,7 +775,7 @@ mod tests {
     }
 
     #[test]
-    #[serial]
+    #[serial(bwrap_env)]
     fn bwrap_program_refuses_relative_override() {
         let _g = EnvGuard::set(BWRAP_PATH_ENV_VAR, "bwrap");
         assert!(
@@ -786,7 +786,7 @@ mod tests {
     }
 
     #[test]
-    #[serial]
+    #[serial(bwrap_env)]
     fn bwrap_program_refuses_missing_override() {
         let _g = EnvGuard::set(BWRAP_PATH_ENV_VAR, "/nonexistent-bwrap-xyz-12345");
         assert!(
@@ -796,7 +796,7 @@ mod tests {
     }
 
     #[test]
-    #[serial]
+    #[serial(bwrap_env)]
     fn bwrap_program_refuses_empty_override() {
         let _g = EnvGuard::set(BWRAP_PATH_ENV_VAR, "");
         assert!(
