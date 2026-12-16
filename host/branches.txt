@@ -1,9 +1,9 @@
-# Topic branches merged into kitchensink, in this order.
+# Topic branches merged into the kitchen sink, in this order.
 # One name per line. Blank lines and # comments are ignored.
-# kitchensink itself is never listed: it is rebuilt from this list.
-# local/host-ops is last so the docs and scripts survive every rebuild.
-local/host-build-config
-fix/bwrap-absolute-path
-feat/sandbox-env-paths
-feat/acp-session-steering
-local/host-ops
+# The kitchen sink itself is never listed: it is rebuilt from this list.
+# Since 2026-12-16 the names are the rebased/* branches (rebased onto upstream
+# 2bdd1d6a). feat/sandbox-env-paths is left out of this build on purpose.
+rebased/fix/bwrap-absolute-path
+rebased/local/host-build-config
+rebased/local/host-ops
+rebased/feat/acp-session-steering

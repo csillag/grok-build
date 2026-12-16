@@ -2,7 +2,7 @@
 
 This directory is the copy that matters. It is local to this fork and is **not
 for an upstream pull request**. `local/host-ops` carries it, and `kitchensink`
-merges that branch last so a rebuild does not drop the scripts.
+merges that branch (it is listed in `host/branches.txt`) so a rebuild does not drop the scripts.
 
 An older copy still sits in `~/brain/docs/grok-build-update-cookbook.md` and
 `~/brain/scripts/grok-build/`. That tree is read-only and already behind the
@@ -30,7 +30,7 @@ build. This doc only names it.
 | `main` | fast-forwards to `upstream/main`, then is pushed to `origin`. Never edited. | -- |
 | `local/host-build-config` | drops the Armv9 `target-cpu` so the binary runs on this host | **no** |
 | `fix/bwrap-absolute-path` | `GROK_BWRAP_PATH` pins the sandbox helper instead of a `PATH` lookup | yes |
-| `feat/sandbox-env-paths` | `GROK_SANDBOX_READ_ONLY` / `GROK_SANDBOX_READ_WRITE` add directories to the sandbox profile at launch | yes |
+| `feat/sandbox-env-paths` | `GROK_SANDBOX_READ_ONLY` / `GROK_SANDBOX_READ_WRITE` add directories to the sandbox profile at launch. Not in the 2026-12-16 build (not rebased). | yes |
 | `feat/acp-session-steering` | advertises steering and handles `_session/steering`, so Agent of Empires can inject a follow-up into the running turn | yes |
 | `local/host-ops` | this directory | **no** |
 | `kitchensink` | throwaway merge of `host/branches.txt`, in that order. The only branch we build. | never |
@@ -124,11 +124,12 @@ awk '/^\[target\.aarch64-unknown-linux-gnu\]/{f=1;next} /^\[/{f=0} f && /^rustfl
 # the bwrap patch must still own the production spawn
 grep -c 'fn bwrap_program()' crates/codegen/xai-grok-sandbox/src/lib.rs   # 1
 
-# sandbox directory env vars
-grep -n 'GROK_SANDBOX_READ_ONLY' crates/codegen/xai-grok-sandbox/src/profiles.rs
+# sandbox directory env vars (only if feat/sandbox-env-paths is in branches.txt;
+# it is not in the 2026-12-16 build)
+# grep -n 'GROK_SANDBOX_READ_ONLY' crates/codegen/xai-grok-sandbox/src/profiles.rs
 
 # steering is advertised and handled
-grep -n '_session/steering' crates/codegen/xai-grok-shell/src/extensions/steer.rs
+grep -n 'session/steering' crates/codegen/xai-grok-shell/src/extensions/steer.rs
 ```
 
 The upstream line that `local/host-build-config` replaces must still exist on
@@ -136,6 +137,10 @@ The upstream line that `local/host-build-config` replaces must still exist on
 rebasing it.
 
 ### 3. Rebuild kitchensink
+
+(The 2026-12-16 build branch is named `kitchensink-2026-12-16`, built from
+`upstream/main` with the `rebased/*` branches; use that name in place of
+`kitchensink` below if you rebuild it.)
 
 ```sh
 git checkout main
@@ -146,7 +151,7 @@ for b in $(branches); do
 done
 ```
 
-`local/host-ops` is last in `host/branches.txt`, so this directory is in the
+`local/host-ops` is listed in `host/branches.txt`, so this directory is in the
 build branch.
 
 ### 3b. Push
@@ -270,3 +275,4 @@ fails on new syntax means upstream outran the distro rustc.
 | 2026-09-15 | `3794978` | 1.0.24 | 103 min, clean, nice 19 | kitchensink `ef908679`; smoke passed; cold-start EOF race found |
 | 2026-09-23 | `07e35a3` | 1.0.41 | 74 min, clean, nice 19 | checkout recovered after the wipe; kitchensink `0077c5c3`; `bwrap-path-good` failed because `~/local/bin/bwrap` was gone |
 | 2026-09-26 | `f0e3be11` | 1.0.41 | not a new compile | steering merged; rescue-identity commits rewritten; this directory added. Build branch before the host-ops merge was `2c4ac87e` |
+| 2026-12-16 | `2bdd1d6a` | 1.0.45 | not built yet | the four branches in `host/branches.txt` were rebased by hand as `rebased/*` and merged into `kitchensink-2026-12-16`; `feat/sandbox-env-paths` left out. The ext handler for steering also matches `session/steering`. |
